@@ -13,6 +13,9 @@ A comprehensive collection of Solidity smart contracts and Web3 decentralized ap
 * **`voting-dapp/`**
   A decentralized polling mechanism utilizing dual hash maps (`mapping`) for vote tallying and strict duplicate-vote prevention logic.
 
+* **`full-stack-dapp/`**
+  Implementation of a foundational smart contract and deployment environment utilizing the Hardhat development framework.
+
 * **`fullstack-hardhat-dapp/`**
   A complete, end-to-end decentralized application. Features a Hardhat development environment, automated deployment scripts in JavaScript, testing frameworks, and an HTML/JS frontend client connecting via ethers.js.
 
@@ -29,8 +32,8 @@ A comprehensive collection of Solidity smart contracts and Web3 decentralized ap
 2. Load the `.sol` files into your workspace.
 3. Compile and deploy using the Remix VM.
 
-**For the Full-Stack DApp:**
-1. Navigate to the directory: `cd fullstack-hardhat-dapp`
+**For the Hardhat DApps (`full-stack-dapp`, `fullstack-hardhat-dapp`):**
+1. Navigate to the desired directory (e.g., `cd fullstack-hardhat-dapp`).
 2. Install dependencies: `npm install`
 3. Compile contracts: `npx hardhat compile`
 4. Deploy locally: `npx hardhat run scripts/deploy.js`
