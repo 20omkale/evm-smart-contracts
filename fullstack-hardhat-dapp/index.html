@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WavePortal DApp</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js" type="application/javascript"></script>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
+        input, button { padding: 10px; margin: 10px; font-size: 16px; }
+    </style>
+</head>
+<body>
+    <div id="container">
+        <h1>Blockchain Wave Portal</h1>
+        <div id="walletInfo">
+            <button id="connectBtn">Connect MetaMask</button>
+        </div>
+        <div id="waveForm">
+            <input type="text" id="waveMessage" placeholder="Enter your wave message here...">
+            <button id="waveBtn">Send Wave</button>
+        </div>
+        <h3 id="statusText">Status: Waiting for connection...</h3>
+        <div id="errorLog" style="color: red; margin-top: 20px; font-size: 14px;"></div>
+    </div>
+
+    <script>
+        const contractAddress = "0x5fbdb2315678afecb367f032d93f642f64180aa3";
+
+        const contractABI = [
+            "function wave(string memory _message) public",
+            "function getTotalWaves() public view returns (uint256)",
+            "function getWaves() public view returns (tuple(address sender, string message, uint256 timestamp)[])"
+        ];
+
+        let provider, signer, waveContract;
+
+        document.getElementById('connectBtn').onclick = async () => {
+            if (window.ethereum) {
+                try {
+                    document.getElementById('statusText').innerText = "Connecting...";
+                    await window.ethereum.request({ method: 'eth_requestAccounts' });
+                    provider = new ethers.providers.Web3Provider(window.ethereum);
+                    signer = provider.getSigner();
+                    waveContract = new ethers.Contract(contractAddress, contractABI, signer);
+
+                    const address = await signer.getAddress();
+                    document.getElementById('statusText').innerText = "Connected: " + address.substring(0, 6) + "...";
+                } catch (err) {
+                    console.error(err);
+                    document.getElementById('statusText').innerText = "Connection failed!";
+                    document.getElementById('errorLog').innerText = err.message;
+                }
+            } else {
+                alert("Please install MetaMask!");
+            }
+        };
+
+        document.getElementById('waveBtn').onclick = async () => {
+            if (!waveContract) {
+                return alert("Please connect your wallet first!");
+            }
+            const message = document.getElementById('waveMessage').value;
+            if (!message) return alert("Please enter a message!");
+
+            try {
+                document.getElementById('statusText').innerText = "Mining transaction... Check MetaMask.";
+                document.getElementById('errorLog').innerText = "";
+
+                const tx = await waveContract.wave(message, {
+                    gasLimit: 300000
+                });
+
+                document.getElementById('statusText').innerText = "Transaction sent! Waiting for confirmation...";
+                await tx.wait();
+
+                const count = await waveContract.getTotalWaves();
+                document.getElementById('statusText').innerText = "Success! Total Waves: " + count.toString();
+                document.getElementById('waveMessage').value = "";
+            } catch (error) {
+                console.error(error);
+                document.getElementById('statusText').innerText = "Transaction Failed!";
+                document.getElementById('errorLog').innerText = error.message;
+            }
+        };
+
+        if (window.ethereum) {
+            window.ethereum.on('accountsChanged', () => window.location.reload());
+            window.ethereum.on('chainChanged', () => window.location.reload());
+        }
+    </script>
+</body>
+</html>
